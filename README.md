@@ -1,113 +1,142 @@
-# Adding Users on Windows 11
+# Construction Safety Course Scheduler
 
-1. **Open Settings:**
-   - Press `Win + I` to open the Settings app.
+A comprehensive Flask-based scheduling system for construction worker safety courses. This application intelligently creates class sessions while considering trainer availability, public holidays, and various distribution strategies.
 
-2. **Navigate to Accounts:**
-   - In the Settings window, click on `Accounts` from the menu on the left side.
+## Features
 
-3. **Family & Other Users:**
-   - In the Accounts section, click on `Family & other users`.
+### Core Functionality
+- **Smart Scheduling**: Automatically creates class sessions based on configurable parameters
+- **Trainer Management**: Handle trainer availability and leave management
+- **Course Management**: Define courses with duration and capacity
+- **Holiday Awareness**: Automatically considers Singapore public holidays
+- **Weekend Avoidance**: Classes are not scheduled on weekends
 
-4. **Add a New User:**
-   - Under the `Other users` section, click on `Add account`.
+### Scheduling Strategies
+- **FIFO Distribution**: First In, First Out - assigns trainers based on least recent class
+- **Equal Distribution**: Balances workload across all trainers
+- **Random Distribution**: Randomly assigns trainers to classes
 
-5. **Microsoft Account or Local Account:**
-   - To add a local account instead of a Microsoft account:
-     - Click on `I don't have this person's sign-in information`.
-     - Then click on `Add a user without a Microsoft account`.
+### Configuration Options
+- **Time Period**: Specify start and end dates for scheduling
+- **Class Limits**: Set maximum classes per course, week, and month
+- **Regularity**: Choose specific weekdays (Monday, Tuesday, etc.)
+- **Distribution**: Select how trainers are assigned to classes
 
-6. **Enter Account Information:**
-   - Enter a username and password for the new user.
-   - Fill out the security questions for password recovery.
+## Installation
 
-7. **Finish Adding User:**
-   - Click `Next` to create the new user account.
+1. **Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### Adding Users for Remote Access
+2. **Run the Application**:
+   ```bash
+   python app.py
+   ```
 
-1. **Open Control Panel:**
-   - Press `Win + R`, type `Control Panel`, and press `Enter`.
+3. **Access the Application**:
+   Open your browser and go to `http://localhost:5000`
 
-2. **Navigate to System and Security:**
-   - In the Control Panel, click on `System and Security`.
+## Usage
 
-3. **Allow Remote Access:**
-   - Under the `System` section, click on `Allow remote access`.
+### 1. Add Courses
+- Navigate to the "Add Course" section
+- Enter course name, duration (in hours), and maximum students
+- Optionally add a description
 
-4. **System Properties:**
-   - In the Remote tab of the System Properties window, ensure that `Allow Remote Assistance connections to this computer` is checked.
-   - In the `Remote Desktop` section, select `Allow remote connections to this computer`.
+### 2. Add Trainers
+- Go to the "Add Trainer" section
+- Enter trainer name, email, and specialization
+- Trainers will be automatically assigned to classes based on the selected distribution strategy
 
-5. **Add Users for Remote Access:**
-   - Click on `Select Users` and then `Add`.
+### 3. Create Schedule
+- Set the scheduling period (start and end dates)
+- Define class limits:
+  - Classes per course
+  - Classes per week
+  - Classes per month
+- Select weekdays for regular classes
+- Choose distribution strategy
+- Click "Create Schedule" to generate classes
 
-6. **Enter Usernames:**
-   - Enter the username of the user you want to give remote access to (you can include both local and Microsoft accounts).
+### 4. View Results
+- **Courses**: See all available courses
+- **Trainers**: View trainer information
+- **Scheduled Sessions**: Check generated class schedules
+- **Holidays**: View Singapore public holidays
 
-7. **Finish Setup:**
-   - Click `OK` to close the dialog boxes and apply the changes.
+## Database Models
 
-### Note:
+### Course
+- Basic course information (name, duration, capacity)
+- Used to determine class length and student limits
 
-- **Remote Desktop Feature:** Remote Desktop is available on Windows 11 Pro, Enterprise, or Education editions. It is not available on Windows 11 Home.
-- **Firewall and Network Settings:** Ensure that your firewall settings allow Remote Desktop connections and your network settings on both the client and the host machines permit remote access.
+### Trainer
+- Trainer details and specialization
+- Automatically assigned to classes
 
-With these steps, the user should be added and able to access the computer remotely if the system configuration allows it.
+### ClassSession
+- Generated class schedules
+- Links courses with trainers and time slots
+- Tracks student enrollment
 
+### SchedulerConfig
+- Stores scheduling configuration
+- Used to generate and regenerate schedules
 
-# Adding Users on Windows Server 2019
+### TrainerLeave
+- Manages trainer availability
+- Prevents scheduling conflicts
 
-1. **Open Server Manager:**
-   - Click on the Start menu and select `Server Manager`.
-   - If Server Manager does not open automatically, you can find it pinned to the taskbar or you can search for it in the Start menu.
+### PublicHoliday
+- Singapore public holidays
+- Automatically considered during scheduling
 
-2. **Navigate to Active Directory Users and Computers (if part of a domain):**
-   - If your server is part of an Active Directory domain, go to `Tools` in the Server Manager dashboard and select `Active Directory Users and Computers`.
-   - Right-click on the `Users` container (or an Organizational Unit where you want to add the user), and select `New > User`.
+## API Endpoints
 
-3. **Create a Local User (if not part of a domain):**
-   - Open `Computer Management` from the Start menu or by running `compmgmt.msc`.
-   - In the Computer Management console, navigate to `Local Users and Groups > Users`.
-   - Right-click on `Users` and select `New User`.
-   
-4. **Enter User Details:**
-   - Fill in the `Username`, `Full Name`, `Description` (optional), and `Password`. Ensure that `User must change password at next logon` is checked if you want the user to change it on the first login.
-   - Click `Create` to add the new user.
+- `GET/POST /api/courses` - Manage courses
+- `GET/POST /api/trainers` - Manage trainers
+- `POST /api/schedule` - Create schedules
+- `GET /api/sessions` - View scheduled sessions
+- `GET /api/holidays` - View public holidays
 
-### Granting Remote Access to Users
+## Technical Details
 
-1. **Set Up Remote Desktop Services (if needed):**
-   - Ensure that Remote Desktop Services is installed and configured on your server. You can add this role via Server Manager if it's not already installed.
+- **Backend**: Flask with SQLAlchemy ORM
+- **Database**: SQLite (easily configurable for other databases)
+- **Timezone**: Asia/Singapore
+- **Scheduling Algorithm**: Intelligent date-based scheduling with conflict resolution
+- **Frontend**: Modern HTML5 with CSS3 and vanilla JavaScript
 
-2. **Enable Remote Desktop:**
-   - Go to `Server Manager > Local Server`.
-   - Click on `Remote Desktop` (usually marked as disabled by default), and configure it to `Allow remote connections`.
+## Customization
 
-3. **Add Users to Remote Desktop Users Group:**
-   - Open `Computer Management` as mentioned earlier.
-   - Navigate to `Local Users and Groups > Groups`.
-   - Double-click on the `Remote Desktop Users` group to open its properties.
-   - Click on `Add` to add the users who need remote desktop access.
-   - Enter the usernames, and click `OK`.
+### Adding New Distribution Strategies
+Extend the `_assign_trainer` method in `CourseScheduler` class to add new assignment logic.
 
-### Configuring Remote Desktop on Windows Server 2019
+### Modifying Holiday Data
+Update the `_fetch_singapore_holidays` method to include additional holidays or fetch from external APIs.
 
-1. **Open System Properties:**
-   - Right-click on `This PC` on the desktop or in File Explorer and select `Properties`.
-   - Click on `Remote settings` in the left pane.
+### Database Changes
+Modify the models in `models.py` and run database migrations as needed.
 
-2. **Remote Tab Settings:**
-   - In the Remote tab of the System Properties window, ensure that `Allow remote connections to this computer` is selected.
-   - Click on `Select Users` and add the users or groups that need remote access.
+## Troubleshooting
 
-3. **Firewall and Network Settings:**
-   - Make sure that the firewall allows Remote Desktop connections. You can configure this in `Windows Defender Firewall`.
-   - Open `Windows Defender Firewall with Advanced Security` from the Start menu.
-   - Ensure that `Inbound Rules` for Remote Desktop (TCP-In) are enabled.
+### Common Issues
+1. **No classes generated**: Check if courses and trainers exist
+2. **Scheduling conflicts**: Verify trainer availability and leave dates
+3. **Date validation**: Ensure start date is before end date
 
-### Note:
-- **Licensing:** For multiple users to connect simultaneously to a Windows Server using Remote Desktop, you may need Remote Desktop Services licenses (RDS CALs).
-- **Security:** Ensure that users have strong passwords and that your network security is robust, especially if your server is accessible from the internet.
+### Debug Mode
+The application runs in debug mode by default. Check the console for detailed error messages.
 
-By following these steps, you can add users to your Windows Server 2019 and configure it so they can access it remotely. Ensure that you follow best practices for security and user management.
+## Future Enhancements
+
+- **External API Integration**: Fetch holidays from government APIs
+- **Advanced Scheduling**: Support for recurring schedules and exceptions
+- **Notification System**: Email/SMS reminders for upcoming classes
+- **Reporting**: Analytics and scheduling reports
+- **User Authentication**: Multi-user support with role-based access
+
+## License
+
+This project is open source and available under the MIT License.
